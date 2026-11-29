@@ -278,9 +278,9 @@ flowchart TD
     G --> H[(MySQL Database)]
     F --> I[Dashboard Statistics]
     J[Task Scheduler] --> F
+```
 
-
-**Is diagram mein:**
+**Architecture Components:**
 - Browser: User interface
 - Controller: API requests handle karta hai
 - Spring Security + JWT: Authentication
@@ -288,10 +288,6 @@ flowchart TD
 - Repository: Database operations
 - MySQL: Data storage
 - Scheduler: Automatic task checks
-
-Save karne ke baad mujhe `ho gaya` likhna. Phir GitHub par push karenge.
-
----
 
 ⭐ If you find this project useful, consider giving it a star!
 
