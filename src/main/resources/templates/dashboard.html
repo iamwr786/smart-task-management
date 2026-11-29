@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow | Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <h2>TaskFlow<span>.</span></h2>
+          <p>WORKSPACE</p>
+        </div>
+
+        <div class="sidebar-menu">
+          <p class="menu-heading">MENU</p>
+
+          <a href="#overview" class="nav-link active">
+            <span>▦</span> Dashboard
+          </a>
+
+          <a href="#my-tasks" class="nav-link"> <span>✓</span> My Tasks </a>
+
+          <a href="#create-task" class="nav-link">
+            <span>＋</span> Create Task
+          </a>
+        </div>
+
+        <div class="sidebar-bottom">
+          <p class="menu-heading">GENERAL</p>
+          <button class="logout-btn" onclick="logout()">↪ Logout</button>
+
+          <div class="sidebar-footer">Smart Task Management</div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="dashboard-main">
+        <!-- Topbar -->
+        <header class="topbar">
+          <div class="top-search">
+            <span>⌕</span>
+            <input type="text" id="searchInput" placeholder="Search tasks..." />
+          </div>
+
+          <div class="top-profile">
+            <div class="profile-avatar">T</div>
+            <div>
+              <strong id="profileName">Loading...</strong>
+              <p id="profileEmail">Personal Workspace</p>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dashboard Heading -->
+        <section id="overview" class="welcome-section">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Plan, prioritize and accomplish your tasks with ease.</p>
+          </div>
+
+          <a href="#create-task" class="add-task-link"> ＋ Add New Task </a>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats-container">
+          <div class="stat-card stat-total">
+            <h3>Total Tasks</h3>
+            <p id="totalTasks">0</p>
+            <span>All your tasks</span>
+          </div>
+
+          <div class="stat-card stat-pending">
+            <h3>Pending</h3>
+            <p id="pendingTasks">0</p>
+            <span>Waiting to start</span>
+          </div>
+
+          <div class="stat-card stat-progress">
+            <h3>In Progress</h3>
+            <p id="inProgressTasks">0</p>
+            <span>Currently working</span>
+          </div>
+
+          <div class="stat-card stat-completed">
+            <h3>Completed</h3>
+            <p id="completedTasks">0</p>
+            <span>Successfully done</span>
+          </div>
+
+          <div class="stat-card stat-overdue">
+            <h3>Overdue</h3>
+            <p id="overdueTasks">0</p>
+            <span>Past due date</span>
+          </div>
+        </section>
+
+        <!-- Create Task -->
+        <section id="create-task" class="tasks-section create-task-section">
+          <div class="section-heading">
+            <div>
+              <h2>Create New Task</h2>
+              <p>Add a new task to your workspace.</p>
+            </div>
+          </div>
+
+          <form id="createTaskForm">
+            <div class="form-group">
+              <label>Task Title</label>
+              <input
+                type="text"
+                id="taskTitle"
+                placeholder="Enter task title"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Description</label>
+              <input
+                type="text"
+                id="taskDescription"
+                placeholder="Enter task description"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Priority</label>
+              <select id="taskPriority" required>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM" selected>Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Due Date</label>
+              <input type="date" id="taskDueDate" required />
+            </div>
+
+            <button type="submit" class="primary-btn">＋ Create Task</button>
+
+            <p id="taskMessage"></p>
+          </form>
+        </section>
+
+        <!-- My Tasks -->
+        <section id="my-tasks" class="tasks-section">
+          <div class="section-heading">
+            <div>
+              <h2>My Tasks</h2>
+              <p>Track and manage your daily activities.</p>
+            </div>
+          </div>
+
+          <div class="filter-container">
+            <div class="form-group">
+              <label>Status</label>
+              <select id="statusFilter">
+                <option value="ALL">All Status</option>
+                <option value="PENDING">Pending</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="COMPLETED">Completed</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Priority</label>
+              <select id="priorityFilter">
+                <option value="ALL">All Priorities</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Sort by Due Date</label>
+              <select id="sortFilter">
+                <option value="NONE">Default Order</option>
+                <option value="ASC">Earliest First</option>
+                <option value="DESC">Latest First</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="taskList">Loading tasks...</div>
+        </section>
+      </main>
+    </div>
+
+    <script th:src="@{/js/dashboard.js}"></script>
+  </body>
+</html>
