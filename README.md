@@ -267,8 +267,6 @@ Project Repository: https://github.com/iamwr786/smart-task-management
 
 ## 🏗️ System Architecture
 
-## 🏗️ System Architecture
-
 ```mermaid
 flowchart TD
     A[User / Browser] --> B[HTML CSS JavaScript]
