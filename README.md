@@ -265,8 +265,37 @@ GitHub: https://github.com/iamwr786
 
 Project Repository: https://github.com/iamwr786/smart-task-management
 
+## 🏗️ System Architecture
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    A[User / Browser] --> B[HTML CSS JavaScript]
+    B --> C[Spring Boot Controllers]
+    C --> D[Spring Security]
+    D --> E[JWT Authentication]
+    E --> F[Service Layer]
+    F --> G[Spring Data JPA Repository]
+    G --> H[(MySQL Database)]
+    F --> I[Dashboard Statistics]
+    J[Task Scheduler] --> F
+
+
+**Is diagram mein:**
+- Browser: User interface
+- Controller: API requests handle karta hai
+- Spring Security + JWT: Authentication
+- Service: Business logic
+- Repository: Database operations
+- MySQL: Data storage
+- Scheduler: Automatic task checks
+
+Save karne ke baad mujhe `ho gaya` likhna. Phir GitHub par push karenge.
+
 ---
 
 ⭐ If you find this project useful, consider giving it a star!
 
 **Built with Java, Spring Boot, and dedication.**
+
