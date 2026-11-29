@@ -210,6 +210,13 @@ http://localhost:8080/dashboard
 ```text
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
+## 📸 Application Screenshots
+
+### Dashboard Overview
+![TaskFlow Dashboard](screenshots/dashboard-overview.png)
+
+### Task Management
+![Task Creation and My Tasks](screenshots/dashboard-tasks.png)
 
 ## 🔐 Security
 
