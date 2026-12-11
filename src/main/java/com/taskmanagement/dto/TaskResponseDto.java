@@ -1,3 +1,4 @@
+
 package com.taskmanagement.dto;
 
 import java.time.LocalDate;
@@ -16,12 +17,16 @@ public class TaskResponseDto {
     private LocalDate dueDate;
     private LocalDateTime createdAt;
 
+    private Long projectId;
+    private String projectName;
+
     public TaskResponseDto() {
     }
 
     public TaskResponseDto(Long id, String title, String description,
             Priority priority, TaskStatus status,
-            LocalDate dueDate, LocalDateTime createdAt) {
+            LocalDate dueDate, LocalDateTime createdAt,
+            Long projectId, String projectName) {
 
         this.id = id;
         this.title = title;
@@ -30,13 +35,43 @@ public class TaskResponseDto {
         this.status = status;
         this.dueDate = dueDate;
         this.createdAt = createdAt;
+        this.projectId = projectId;
+        this.projectName = projectName;
     }
 
-    public Long getId() { return id; }
-    public String getTitle() { return title; }
-    public String getDescription() { return description; }
-    public Priority getPriority() { return priority; }
-    public TaskStatus getStatus() { return status; }
-    public LocalDate getDueDate() { return dueDate; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public TaskStatus getStatus() {
+        return status;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public Long getProjectId() {
+        return projectId;
+    }
+
+    public String getProjectName() {
+        return projectName;
+    }
 }

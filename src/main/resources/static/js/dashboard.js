@@ -383,6 +383,107 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
+  // AI Task Generator
+  let generatedAiTask = null;
+
+  const generateAiTaskBtn = document.getElementById("generateAiTaskBtn");
+  const saveAiTaskBtn = document.getElementById("saveAiTaskBtn");
+
+  generateAiTaskBtn.addEventListener("click", async function () {
+    const prompt = document.getElementById("aiPrompt").value.trim();
+    const message = document.getElementById("aiTaskMessage");
+    const preview = document.getElementById("aiTaskPreview");
+
+    if (!prompt) {
+      message.style.color = "red";
+      message.textContent = "Please enter your task description.";
+      return;
+    }
+
+    generateAiTaskBtn.disabled = true;
+    generateAiTaskBtn.textContent = "Generating...";
+    message.textContent = "";
+    preview.style.display = "none";
+    generatedAiTask = null;
+
+    try {
+      const response = await fetch("/api/ai/generate-task", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ prompt }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Error ${response.status}: ${errorText}`);
+      }
+      generatedAiTask = await response.json();
+
+      document.getElementById("aiGeneratedTitle").textContent =
+        generatedAiTask.title;
+
+      document.getElementById("aiGeneratedDescription").textContent =
+        generatedAiTask.description;
+
+      document.getElementById("aiGeneratedPriority").textContent =
+        generatedAiTask.priority;
+
+      preview.style.display = "block";
+
+      message.style.color = "green";
+      message.textContent = "AI task generated successfully!";
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent = error.message;
+    } finally {
+      generateAiTaskBtn.disabled = false;
+      generateAiTaskBtn.textContent = "✨ Generate Task with AI";
+    }
+  });
+
+  // Save AI Generated Task
+  saveAiTaskBtn.addEventListener("click", async function () {
+    const message = document.getElementById("aiTaskMessage");
+
+    if (!generatedAiTask) return;
+
+    saveAiTaskBtn.disabled = true;
+    saveAiTaskBtn.textContent = "Saving...";
+
+    try {
+      const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          title: generatedAiTask.title,
+          description: generatedAiTask.description,
+          priority: generatedAiTask.priority,
+          status: "PENDING",
+          dueDate: null,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to save AI task.");
+      }
+
+      message.style.color = "green";
+      message.textContent = "AI task saved successfully!";
+
+      generatedAiTask = null;
+      document.getElementById("aiTaskPreview").style.display = "none";
+      document.getElementById("aiPrompt").value = "";
+
+      await refreshTasks();
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent = error.message;
+    } finally {
+      saveAiTaskBtn.disabled = false;
+      saveAiTaskBtn.textContent = "+ Add Task to My Tasks";
+    }
+  });
+
   loadProfile();
   loadDashboard();
   loadTasks();

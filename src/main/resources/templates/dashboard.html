@@ -147,6 +147,43 @@
           </form>
         </section>
 
+        <!-- AI Task Generator -->
+        <section id="ai-task-generator" class="tasks-section">
+          <div class="section-heading">
+            <div>
+              <h2>✨ AI Task Generator</h2>
+              <p>Describe your work and let AI generate a task for you.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="aiPrompt">What task do you want to create?</label>
+            <textarea
+              id="aiPrompt"
+              placeholder="Example: Create a task for building a secure Spring Boot login system"
+              rows="4"
+              maxlength="1000"
+              required
+            ></textarea>
+          </div>
+
+          <button type="button" id="generateAiTaskBtn" class="primary-btn">
+            ✨ Generate Task with AI
+          </button>
+
+          <p id="aiTaskMessage"></p>
+
+          <div id="aiTaskPreview" style="display: none; margin-top: 20px">
+            <h3 id="aiGeneratedTitle"></h3>
+            <p id="aiGeneratedDescription"></p>
+            <p>Priority: <strong id="aiGeneratedPriority"></strong></p>
+
+            <button type="button" id="saveAiTaskBtn" class="primary-btn">
+              + Add Task to My Tasks
+            </button>
+          </div>
+        </section>
+
         <!-- My Tasks -->
         <section id="my-tasks" class="tasks-section">
           <div class="section-heading">
@@ -191,7 +228,6 @@
         </section>
       </main>
     </div>
-
     <script th:src="@{/js/dashboard.js}"></script>
   </body>
 </html>

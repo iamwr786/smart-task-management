@@ -5,9 +5,9 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.taskmanagement.entity.Priority;
 import com.taskmanagement.entity.Task;
 import com.taskmanagement.entity.TaskStatus;
-import com.taskmanagement.entity.Priority;
 
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
@@ -27,4 +27,14 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             Long userId, Priority priority);
 
     List<Task> findByUserIdOrderByDueDateAsc(Long userId);
+
+    // Get all tasks of a particular project for a specific user
+    List<Task> findByProjectIdAndUserId(Long projectId, Long userId);
+
+    // Count all tasks in a project
+    long countByProjectIdAndUserId(Long projectId, Long userId);
+
+    // Count tasks by status in a project
+    long countByProjectIdAndUserIdAndStatus(
+            Long projectId, Long userId, TaskStatus status);
 }
