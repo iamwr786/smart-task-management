@@ -43,100 +43,82 @@ public class AiTaskService {
                 Do not include Markdown or explanations.
                 """.formatted(prompt);
 
-        List<String> models = List.of(
-                "gemini-3.8-flash",
-                "gemini-3.5-flash-lite"
-        );
-
-        StringBuilder errors = new StringBuilder();
-
-        for (String model : models) {
-            try {
-                return callGemini(model, instruction);
-
-            } catch (Exception e) {
-                errors.append(model)
-                        .append(": ")
-                        .append(e.getMessage())
-                        .append(" | ");
-
-                System.err.println(
-                        "Gemini model " + model + " failed. Trying fallback model..."
-                );
-            }
-        }
-
-        throw new RuntimeException(
-                "All Gemini models failed. Details: " + errors
-        );
+        return callGemini("gemini-3.5-flash-lite", instruction);
     }
 
     private AiTaskResponseDto callGemini(
             String model,
-            String instruction) throws Exception {
+            String instruction) {
 
-        Map<String, Object> requestBody = Map.of(
-                "contents", new Object[] {
-                        Map.of(
-                                "parts", new Object[] {
-                                        Map.of("text", instruction)
-                                }
-                        )
-                },
-                "generationConfig", Map.of(
-                        "responseMimeType", "application/json",
-                        "temperature", 0.3
-                )
-        );
+        try {
+            Map<String, Object> requestBody = Map.of(
+                    "contents", new Object[] {
+                            Map.of(
+                                    "parts", new Object[] {
+                                            Map.of("text", instruction)
+                                    }
+                            )
+                    },
+                    "generationConfig", Map.of(
+                            "responseMimeType", "application/json",
+                            "temperature", 0.3
+                    )
+            );
 
-        String response = restClient.post()
-                .uri("https://generativelanguage.googleapis.com/v1beta/models/"
-                        + model + ":generateContent")
-                .header("x-goog-api-key", apiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(requestBody)
-                .retrieve()
-                .body(String.class);
+            String response = restClient.post()
+                    .uri("https://generativelanguage.googleapis.com/v1beta/models/"
+                            + model + ":generateContent")
+                    .header("x-goog-api-key", apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(requestBody)
+                    .retrieve()
+                    .body(String.class);
 
-        JsonNode root = objectMapper.readTree(response);
+            JsonNode root = objectMapper.readTree(response);
 
-        String generatedText = root.path("candidates")
-                .path(0)
-                .path("content")
-                .path("parts")
-                .path(0)
-                .path("text")
-                .asText();
+            String generatedText = root.path("candidates")
+                    .path(0)
+                    .path("content")
+                    .path("parts")
+                    .path(0)
+                    .path("text")
+                    .asText();
 
-        if (generatedText.isBlank()) {
+            if (generatedText.isBlank()) {
+                throw new RuntimeException(
+                        "Gemini returned an empty response."
+                );
+            }
+
+            JsonNode taskJson = objectMapper.readTree(generatedText);
+
+            String title = taskJson.path("title").asText();
+            String description = taskJson.path("description").asText();
+            String priority = taskJson.path("priority").asText()
+                    .toUpperCase();
+
+            if (title.isBlank() || description.isBlank()) {
+                throw new RuntimeException(
+                        "AI generated incomplete task details."
+                );
+            }
+
+            if (!priority.equals("LOW")
+                    && !priority.equals("MEDIUM")
+                    && !priority.equals("HIGH")) {
+                priority = "MEDIUM";
+            }
+
+            return new AiTaskResponseDto(
+                    title,
+                    description,
+                    priority
+            );
+
+        } catch (Exception e) {
             throw new RuntimeException(
-                    "Gemini returned an empty response."
+                    "Gemini task generation failed: " + e.getMessage(), e
             );
         }
-
-        JsonNode taskJson = objectMapper.readTree(generatedText);
-
-        String title = taskJson.path("title").asText();
-        String description = taskJson.path("description").asText();
-        String priority = taskJson.path("priority").asText()
-                .toUpperCase();
-
-        if (title.isBlank() || description.isBlank()) {
-            throw new RuntimeException(
-                    "AI generated incomplete task details."
-            );
-        }
-
-        if (!priority.equals("LOW")
-                && !priority.equals("MEDIUM")
-                && !priority.equals("HIGH")) {
-            priority = "MEDIUM";
-        }
-
-        return new AiTaskResponseDto(
-                title,
-                description,
-                priority
-        );
     }
 }
