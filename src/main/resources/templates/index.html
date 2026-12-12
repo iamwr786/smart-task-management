@@ -1,0 +1,698 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Work Smarter. Achieve More.</title>
+    <meta name="description"
+          content="TaskFlow helps you manage tasks, projects and workflows with AI-powered productivity.">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg: #080b18;
+            --surface: #11162a;
+            --purple: #8b5cf6;
+            --blue: #6366f1;
+            --text: #f8fafc;
+            --muted: #a1a8bd;
+            --border: rgba(255,255,255,.09);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        .glow {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            filter: blur(130px);
+            opacity: .20;
+            pointer-events: none;
+            animation: float 9s ease-in-out infinite alternate;
+        }
+
+        .glow-one { background: #7138f5; top: -180px; left: -120px; }
+        .glow-two { background: #2563eb; top: 250px; right: -250px; animation-delay: 2s; }
+
+        @keyframes float {
+            from { transform: translate(0,0); }
+            to { transform: translate(55px,35px); }
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 8%;
+            background: rgba(8,11,24,.78);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .logo span { color: #a78bfa; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 34px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .nav-links a:hover { color: white; }
+
+        .nav-actions { display: flex; align-items: center; gap: 22px; }
+
+        .login-link { color: #d5d7e4; font-size: 14px; }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 23px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: .3s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            color: white;
+            background: linear-gradient(110deg, #7c3aed, #6366f1);
+            box-shadow: 0 8px 30px rgba(124,58,237,.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(124,58,237,.45);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,.035);
+        }
+
+        .btn-outline:hover {
+            border-color: #8b5cf6;
+            background: rgba(139,92,246,.1);
+        }
+
+        .hero {
+            position: relative;
+            min-height: 690px;
+            padding: 105px 8% 90px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 65px;
+        }
+
+        .hero-content { position: relative; z-index: 2; }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 14px;
+            border: 1px solid rgba(167,139,250,.25);
+            border-radius: 30px;
+            color: #c4b5fd;
+            background: rgba(139,92,246,.09);
+            font-size: 12px;
+            margin-bottom: 27px;
+        }
+
+        .eyebrow i {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #a78bfa;
+            box-shadow: 0 0 12px #a78bfa;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(43px, 5.4vw, 70px);
+            line-height: 1.08;
+            letter-spacing: -3px;
+            font-weight: 700;
+        }
+
+        h1 span {
+            background: linear-gradient(100deg, #c4b5fd, #818cf8, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-description {
+            max-width: 510px;
+            margin: 25px 0 32px;
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+        .trust {
+            margin-top: 38px;
+            color: #858da5;
+            font-size: 12px;
+        }
+
+        .preview-wrap {
+            position: relative;
+            perspective: 1000px;
+            animation: previewFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes previewFloat {
+            0%,100% { transform: translateY(0) rotateY(-4deg); }
+            50% { transform: translateY(-13px) rotateY(0deg); }
+        }
+
+        .dashboard-preview {
+            position: relative;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 19px;
+            background: linear-gradient(145deg, #171d35, #0e1325);
+            box-shadow: 0 30px 100px rgba(0,0,0,.45),
+                        0 0 70px rgba(124,58,237,.12);
+        }
+
+        .preview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .preview-title { font-weight: 700; font-size: 15px; }
+
+        .preview-tag {
+            font-size: 10px;
+            color: #c4b5fd;
+            background: rgba(139,92,246,.16);
+            padding: 6px 10px;
+            border-radius: 20px;
+        }
+
+        .preview-stats {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 10px;
+            margin: 18px 0;
+        }
+
+        .stat {
+            background: rgba(255,255,255,.045);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 14px 10px;
+        }
+
+        .stat small { color: var(--muted); font-size: 10px; }
+        .stat strong { display: block; font-size: 24px; margin-top: 7px; }
+
+        .task-heading { font-size: 13px; font-weight: 700; margin: 22px 0 12px; }
+
+        .task-row {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 10px;
+            margin-bottom: 9px;
+            background: rgba(255,255,255,.035);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+        .task-dot { width: 8px; height: 8px; border-radius: 50%; background: #a78bfa; }
+        .task-row small { display: block; color: var(--muted); margin-top: 4px; }
+        .priority { margin-left: auto; color: #fbbf24; font-size: 9px; }
+
+        .ai-float {
+            position: absolute;
+            right: -24px;
+            bottom: 32px;
+            padding: 14px 17px;
+            border: 1px solid rgba(167,139,250,.3);
+            border-radius: 13px;
+            background: #21183d;
+            box-shadow: 0 15px 45px rgba(0,0,0,.3);
+            color: #ddd6fe;
+            font-size: 12px;
+            animation: float 4s ease-in-out infinite alternate;
+        }
+
+        section.content-section { padding: 95px 8%; }
+
+        .section-heading { text-align: center; max-width: 650px; margin: 0 auto 52px; }
+
+        .section-heading h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(30px,4vw,43px);
+            letter-spacing: -1.5px;
+            margin-bottom: 15px;
+        }
+
+        .section-heading p { color: var(--muted); line-height: 1.7; }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+            transition: .35s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(167,139,250,.5);
+            box-shadow: 0 18px 45px rgba(0,0,0,.2);
+        }
+
+        .feature-icon {
+            display: grid;
+            place-items: center;
+            width: 49px;
+            height: 49px;
+            border-radius: 13px;
+            background: rgba(139,92,246,.16);
+            font-size: 23px;
+            margin-bottom: 22px;
+        }
+
+        .feature-card h3 { font-size: 17px; margin-bottom: 12px; }
+        .feature-card p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+        .about {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 65px;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: rgba(255,255,255,.018);
+        }
+
+        .about h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 40px;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+        }
+
+        .about p { color: var(--muted); line-height: 1.9; margin-bottom: 20px; }
+
+        .steps { display: grid; gap: 20px; }
+
+        .step {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: rgba(139,92,246,.16);
+            color: #c4b5fd;
+            font-weight: 700;
+        }
+
+        .step h3 { font-size: 15px; margin-bottom: 6px; }
+        .step p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+        .tech-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 13px;
+        }
+
+        .tech {
+            padding: 12px 20px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: rgba(255,255,255,.035);
+            color: #d4d7e5;
+            font-size: 13px;
+        }
+
+        .cta {
+            margin: 30px 8% 90px;
+            padding: 65px 25px;
+            text-align: center;
+            border: 1px solid rgba(167,139,250,.2);
+            border-radius: 22px;
+            background: radial-gradient(ellipse at top, rgba(124,58,237,.23), transparent 70%),
+                        #11162a;
+        }
+
+        .cta h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(29px,4vw,42px);
+            margin-bottom: 15px;
+        }
+
+        .cta p { color: var(--muted); margin-bottom: 26px; }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 28px 8%;
+            border-top: 1px solid var(--border);
+            color: #858da5;
+            font-size: 12px;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity .8s ease, transform .8s ease;
+        }
+
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .reveal { opacity: 1; transform: none; }
+        }
+
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; padding-top: 75px; gap: 55px; }
+            .hero-content { text-align: center; }
+            .hero-description { margin-left: auto; margin-right: auto; }
+            .hero-buttons { justify-content: center; }
+            .features { grid-template-columns: repeat(2,1fr); }
+            .about { grid-template-columns: 1fr; gap: 35px; }
+            .nav-links { gap: 16px; }
+        }
+
+        @media (max-width: 600px) {
+            .navbar { padding: 16px 5%; }
+            .nav-links { display: none; }
+            .nav-actions { gap: 13px; }
+            .hero { padding: 75px 6% 60px; }
+            h1 { letter-spacing: -2px; }
+            section.content-section { padding: 70px 6%; }
+            .features { grid-template-columns: 1fr; }
+            .ai-float { right: -5px; }
+            .about h2 { font-size: 32px; }
+            .cta { margin: 20px 5% 65px; }
+            footer { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="glow glow-one"></div>
+<div class="glow glow-two"></div>
+
+<nav class="navbar">
+    <a href="/" class="logo">Task<span>Flow.</span></a>
+
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="#technology">Technology</a>
+    </div>
+
+    <div class="nav-actions">
+        <a th:href="@{/login}" class="login-link">Login</a>
+        <a th:href="@{/register}" class="btn btn-primary">Get Started ↗</a>
+    </div>
+</nav>
+
+<main>
+    <section class="hero">
+        <div class="hero-content">
+            <div class="eyebrow">
+                <i></i> SMARTER WORKFLOW. BETTER RESULTS.
+            </div>
+
+            <h1>
+                Manage Work.<br>
+                <span>Achieve More.</span>
+            </h1>
+
+            <p class="hero-description">
+                Bring your tasks, projects and productivity together in one
+                intelligent workspace. Plan better, collaborate smarter and
+                let AI help you move forward.
+            </p>
+
+            <div class="hero-buttons">
+                <a th:href="@{/register}" class="btn btn-primary">
+                    Start Your Journey ↗
+                </a>
+                <a href="#features" class="btn btn-outline">
+                    Explore Features ↓
+                </a>
+            </div>
+
+            <p class="trust">✦ Task management · Project tracking · AI-powered productivity</p>
+        </div>
+
+        <div class="preview-wrap">
+            <div class="dashboard-preview">
+                <div class="preview-top">
+                    <span class="preview-title">Workspace Overview</span>
+                    <span class="preview-tag">LIVE PREVIEW</span>
+                </div>
+
+                <div class="preview-stats">
+                    <div class="stat">
+                        <small>Total Tasks</small>
+                        <strong>24</strong>
+                    </div>
+                    <div class="stat">
+                        <small>In Progress</small>
+                        <strong>08</strong>
+                    </div>
+                    <div class="stat">
+                        <small>Completed</small>
+                        <strong>16</strong>
+                    </div>
+                </div>
+
+                <div class="task-heading">Recent Tasks</div>
+
+                <div class="task-row">
+                    <span class="task-dot"></span>
+                    <div>Build REST API<small>Backend Development</small></div>
+                    <span class="priority">HIGH</span>
+                </div>
+
+                <div class="task-row">
+                    <span class="task-dot" style="background:#34d399"></span>
+                    <div>Design Dashboard<small>UI / UX</small></div>
+                    <span class="priority" style="color:#34d399">DONE</span>
+                </div>
+
+                <div class="task-row">
+                    <span class="task-dot" style="background:#60a5fa"></span>
+                    <div>AI Task Generation<small>Smart Automation</small></div>
+                    <span class="priority" style="color:#60a5fa">MEDIUM</span>
+                </div>
+            </div>
+
+            <div class="ai-float">✦ AI-powered productivity</div>
+        </div>
+    </section>
+
+    <section class="content-section" id="features">
+        <div class="section-heading reveal">
+            <div class="eyebrow">POWERFUL FEATURES</div>
+            <h2>Everything you need to stay ahead.</h2>
+            <p>One workspace to organize your work, manage projects and turn ideas into action.</p>
+        </div>
+
+        <div class="features">
+            <article class="feature-card reveal">
+                <div class="feature-icon">✓</div>
+                <h3>Smart Task Management</h3>
+                <p>Create, organize, prioritize and track your tasks with a clear view of your daily work.</p>
+            </article>
+
+            <article class="feature-card reveal">
+                <div class="feature-icon">▦</div>
+                <h3>Project Management</h3>
+                <p>Manage multiple projects, connect tasks and monitor progress from one workspace.</p>
+            </article>
+
+            <article class="feature-card reveal">
+                <div class="feature-icon">✦</div>
+                <h3>AI Task Generator</h3>
+                <p>Turn a simple description into a structured task using Gemini AI.</p>
+            </article>
+
+            <article class="feature-card reveal">
+                <div class="feature-icon">◷</div>
+                <h3>Progress Tracking</h3>
+                <p>Understand your productivity with task statuses, project progress and dashboard insights.</p>
+            </article>
+
+            <article class="feature-card reveal">
+                <div class="feature-icon">⌕</div>
+                <h3>Search & Filters</h3>
+                <p>Find the right task and project quickly using search, filters and sorting options.</p>
+            </article>
+
+            <article class="feature-card reveal">
+                <div class="feature-icon">◈</div>
+                <h3>Secure Workspace</h3>
+                <p>Keep user accounts protected with Spring Security and JWT-based authentication.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="content-section about" id="about">
+        <div class="reveal">
+            <div class="eyebrow">ABOUT TASKFLOW</div>
+            <h2>Turn everyday work into meaningful progress.</h2>
+            <p>
+                TaskFlow is a smart task management and workflow system designed
+                to help users organize tasks, manage projects and monitor
+                productivity through a unified workspace.
+            </p>
+            <p>
+                With integrated AI task generation, TaskFlow makes planning
+                easier and helps transform ideas into actionable work.
+            </p>
+            <a th:href="@{/register}" class="btn btn-primary">Explore TaskFlow ↗</a>
+        </div>
+
+        <div class="steps reveal">
+            <div class="step">
+                <span class="step-number">01</span>
+                <div>
+                    <h3>Create Your Workspace</h3>
+                    <p>Register and access your personal TaskFlow workspace.</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">02</span>
+                <div>
+                    <h3>Organize Tasks & Projects</h3>
+                    <p>Create projects, add tasks and set priorities and due dates.</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">03</span>
+                <div>
+                    <h3>Generate Tasks with AI</h3>
+                    <p>Describe your work and let AI suggest a structured task.</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">04</span>
+                <div>
+                    <h3>Track Your Progress</h3>
+                    <p>Monitor task completion and project progress through your dashboard.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section" id="technology">
+        <div class="section-heading reveal">
+            <div class="eyebrow">BUILT WITH MODERN TECHNOLOGY</div>
+            <h2>Powered by a reliable tech stack.</h2>
+            <p>Built using modern backend, database, security and AI technologies.</p>
+        </div>
+
+        <div class="tech-list reveal">
+            <span class="tech">Java</span>
+            <span class="tech">Spring Boot</span>
+            <span class="tech">Spring Security</span>
+            <span class="tech">MySQL</span>
+            <span class="tech">Hibernate / JPA</span>
+            <span class="tech">Thymeleaf</span>
+            <span class="tech">JWT</span>
+            <span class="tech">Gemini AI</span>
+            <span class="tech">REST APIs</span>
+        </div>
+    </section>
+
+    <section class="cta reveal">
+        <h2>Ready to work smarter?</h2>
+        <p>Bring your tasks and projects together with TaskFlow.</p>
+        <a th:href="@{/register}" class="btn btn-primary">Get Started for Free ↗</a>
+    </section>
+</main>
+
+<footer>
+    <a href="/" class="logo">Task<span>Flow.</span></a>
+    <span>Smart Task Management and Work Flow System</span>
+    <span>© 2026 TaskFlow. All rights reserved.</span>
+</footer>
+
+<script>
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((element) => {
+        observer.observe(element);
+    });
+</script>
+
+</body>
+</html>

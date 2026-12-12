@@ -1,6 +1,8 @@
 
 package com.taskmanagement.service;
 
+import java.util.UUID;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -56,6 +58,30 @@ public class UserService {
 
             return "Invalid password!";
         }
+
+        return jwtService.generateToken(user.getEmail());
+    }
+
+    // Google OAuth: Find or Register User
+    public String loginOrRegisterWithGoogle(
+            String fullName, String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseGet(() -> {
+
+                    User newUser = new User();
+
+                    newUser.setFullName(fullName);
+                    newUser.setEmail(email);
+
+                    // Google users do not need a local password.
+                    String randomPassword = UUID.randomUUID().toString();
+                    newUser.setPassword(
+                            passwordEncoder.encode(randomPassword)
+                    );
+
+                    return userRepository.save(newUser);
+                });
 
         return jwtService.generateToken(user.getEmail());
     }
