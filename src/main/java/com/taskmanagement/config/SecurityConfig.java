@@ -3,6 +3,7 @@ package com.taskmanagement.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -10,6 +11,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.taskmanagement.security.GoogleOAuth2SuccessHandler;
 import com.taskmanagement.security.JwtAuthenticationFilter;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 public class SecurityConfig {
@@ -34,6 +37,31 @@ public class SecurityConfig {
 
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                .sessionFixation(fixation -> fixation.changeSessionId())
+            )
+
+            .exceptionHandling(exception -> exception
+                .authenticationEntryPoint((request, response, authException) -> {
+
+                    if (request.getRequestURI().startsWith("/api/")) {
+
+                        response.setStatus(
+                                HttpServletResponse.SC_UNAUTHORIZED
+                        );
+
+                        response.setCharacterEncoding("UTF-8");
+                        response.setContentType(
+                                MediaType.APPLICATION_JSON_VALUE
+                        );
+
+                        response.getWriter().write(
+                            "{\"status\":401,\"message\":\"Unauthorized. Please login again.\"}"
+                        );
+
+                    } else {
+                        response.sendRedirect("/login");
+                    }
+                })
             )
 
             .authorizeHttpRequests(auth -> auth

@@ -4,6 +4,8 @@ package com.taskmanagement.service;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -12,8 +14,10 @@ import com.taskmanagement.entity.TaskStatus;
 import com.taskmanagement.repository.TaskRepository;
 
 @Service
-
 public class TaskSchedulerService {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(TaskSchedulerService.class);
 
     private final TaskRepository taskRepository;
 
@@ -32,9 +36,11 @@ public class TaskSchedulerService {
                     && task.getDueDate().isBefore(LocalDate.now())
                     && task.getStatus() != TaskStatus.COMPLETED) {
 
-                System.out.println(
-                        "OVERDUE TASK: " + task.getTitle()
-                                + " | Due Date: " + task.getDueDate());
+                logger.warn(
+                        "Overdue task detected: {} | Due Date: {}",
+                        task.getTitle(),
+                        task.getDueDate()
+                );
             }
         }
     }
@@ -52,9 +58,11 @@ public class TaskSchedulerService {
                     && task.getDueDate().isEqual(tomorrow)
                     && task.getStatus() != TaskStatus.COMPLETED) {
 
-                System.out.println(
-                        "DEADLINE REMINDER: " + task.getTitle()
-                                + " | Due Tomorrow: " + task.getDueDate());
+                logger.info(
+                        "Deadline reminder: {} | Due Tomorrow: {}",
+                        task.getTitle(),
+                        task.getDueDate()
+                );
             }
         }
     }

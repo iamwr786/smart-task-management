@@ -47,8 +47,13 @@ public class PasswordResetService {
     @Transactional
     public void requestPasswordReset(String email) {
 
-        var user = userRepository.findByEmail(email)
-                .orElse(null);
+        if (email == null || email.isBlank()) {
+            return;
+        }
+
+        var user = userRepository.findByEmail(
+                email.trim().toLowerCase()
+        ).orElse(null);
 
         if (user == null) {
             return;
@@ -69,7 +74,8 @@ public class PasswordResetService {
                 new PasswordResetToken(
                         hashedToken,
                         user,
-                        LocalDateTime.now().plusMinutes(15));
+                        LocalDateTime.now().plusMinutes(15)
+                );
 
         tokenRepository.save(resetToken);
 
@@ -80,6 +86,7 @@ public class PasswordResetService {
 
         message.setTo(user.getEmail());
         message.setSubject("TaskFlow - Password Reset");
+
         message.setText(
                 "Hello " + user.getFullName() + ",\n\n"
                 + "We received a request to reset your TaskFlow password.\n\n"
@@ -94,29 +101,43 @@ public class PasswordResetService {
     }
 
     @Transactional
-    public boolean resetPassword(String rawToken, String newPassword) {
+    public boolean resetPassword(
+            String rawToken,
+            String newPassword) {
 
-        if (rawToken == null || rawToken.isBlank()) {
+        if (rawToken == null
+                || rawToken.length() != 43
+                || newPassword == null
+                || newPassword.isBlank()) {
+
             return false;
         }
 
         String hashedToken = hashToken(rawToken);
 
         PasswordResetToken resetToken =
-                tokenRepository.findByToken(hashedToken)
+                tokenRepository.findByTokenForUpdate(hashedToken)
                         .orElse(null);
 
         if (resetToken == null
                 || resetToken.isUsed()
-                || resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
+                || !resetToken.getExpiryDate()
+                        .isAfter(LocalDateTime.now())) {
+
             return false;
         }
 
         var user = resetToken.getUser();
 
+        // Update password
         user.setPassword(passwordEncoder.encode(newPassword));
+
+        // Invalidate all previously generated JWT tokens
+        user.incrementTokenVersion();
+
         userRepository.save(user);
 
+        // Mark reset token as used
         resetToken.setUsed(true);
         tokenRepository.save(resetToken);
 
@@ -130,14 +151,16 @@ public class PasswordResetService {
                     MessageDigest.getInstance("SHA-256");
 
             byte[] hash = digest.digest(
-                    token.getBytes(StandardCharsets.UTF_8));
+                    token.getBytes(StandardCharsets.UTF_8)
+            );
 
             return HexFormat.of().formatHex(hash);
 
         } catch (Exception exception) {
             throw new IllegalStateException(
                     "Unable to hash password reset token",
-                    exception);
+                    exception
+            );
         }
     }
 }

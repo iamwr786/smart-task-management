@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.taskmanagement.entity.User;
 import com.taskmanagement.repository.UserRepository;
@@ -27,11 +28,16 @@ public class UserService {
     }
 
     // User Registration
+    @Transactional
     public String registerUser(User user) {
 
-        if (userRepository.existsByEmail(user.getEmail())) {
+        String email = user.getEmail().trim().toLowerCase();
+
+        if (userRepository.existsByEmail(email)) {
             return "Email already registered!";
         }
+
+        user.setEmail(email);
 
         String encodedPassword =
                 passwordEncoder.encode(user.getPassword());
@@ -44,10 +50,12 @@ public class UserService {
     }
 
     // User Login with JWT
+    @Transactional(readOnly = true)
     public String loginUser(String email, String password) {
 
-        User user = userRepository.findByEmail(email)
-                .orElse(null);
+        User user = userRepository.findByEmail(
+                email.trim().toLowerCase()
+        ).orElse(null);
 
         if (user == null) {
             return "Email not registered!";
@@ -59,23 +67,28 @@ public class UserService {
             return "Invalid password!";
         }
 
-        return jwtService.generateToken(user.getEmail());
+        return jwtService.generateToken(user);
     }
 
     // Google OAuth: Find or Register User
+    @Transactional
     public String loginOrRegisterWithGoogle(
             String fullName, String email) {
 
-        User user = userRepository.findByEmail(email)
+        String normalizedEmail = email.trim().toLowerCase();
+
+        User user = userRepository.findByEmail(normalizedEmail)
                 .orElseGet(() -> {
 
                     User newUser = new User();
 
                     newUser.setFullName(fullName);
-                    newUser.setEmail(email);
+                    newUser.setEmail(normalizedEmail);
 
                     // Google users do not need a local password.
-                    String randomPassword = UUID.randomUUID().toString();
+                    String randomPassword =
+                            UUID.randomUUID().toString();
+
                     newUser.setPassword(
                             passwordEncoder.encode(randomPassword)
                     );
@@ -83,10 +96,11 @@ public class UserService {
                     return userRepository.save(newUser);
                 });
 
-        return jwtService.generateToken(user.getEmail());
+        return jwtService.generateToken(user);
     }
 
     // Get User Profile
+    @Transactional(readOnly = true)
     public User getUserProfile(String email) {
 
         return userRepository.findByEmail(email)

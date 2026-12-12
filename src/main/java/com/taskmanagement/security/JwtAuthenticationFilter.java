@@ -11,8 +11,8 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.taskmanagement.service.JwtService;
 import com.taskmanagement.repository.UserRepository;
+import com.taskmanagement.service.JwtService;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -40,52 +40,71 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
+        if (SecurityContextHolder.getContext()
+                .getAuthentication() != null) {
+
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String authHeader = request.getHeader("Authorization");
 
-        // Check Bearer token
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader == null
+                || !authHeader.startsWith("Bearer ")) {
+
             filterChain.doFilter(request, response);
             return;
         }
 
-        String token = authHeader.substring(7);
+        String token = authHeader.substring(7).trim();
 
-        // Validate JWT token
-        if (!jwtService.isTokenValid(token)) {
+        if (token.isEmpty() || !jwtService.isTokenValid(token)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String email = jwtService.extractEmail(token);
+        try {
 
-        // Check whether user exists
-        var user = userRepository.findByEmail(email).orElse(null);
+            String email = jwtService.extractEmail(token);
 
-        if (user == null) {
-            filterChain.doFilter(request, response);
-            return;
+            long tokenVersion =
+                    jwtService.extractTokenVersion(token);
+
+            var user = userRepository.findByEmail(email)
+                    .orElse(null);
+
+            if (user == null
+                    || user.getTokenVersion() != tokenVersion) {
+
+                filterChain.doFilter(request, response);
+                return;
+            }
+
+            UserDetails userDetails = User.withUsername(user.getEmail())
+                    .password(user.getPassword())
+                    .authorities("ROLE_USER")
+                    .build();
+
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            userDetails,
+                            null,
+                            userDetails.getAuthorities()
+                    );
+
+            authentication.setDetails(
+                    new WebAuthenticationDetailsSource()
+                            .buildDetails(request)
+            );
+
+            SecurityContextHolder.getContext()
+                    .setAuthentication(authentication);
+
+        } catch (io.jsonwebtoken.JwtException
+                | IllegalArgumentException exception) {
+
+            SecurityContextHolder.clearContext();
         }
-
-        // Create authenticated user
-        UserDetails userDetails = User.withUsername(user.getEmail())
-                .password(user.getPassword())
-                .authorities("ROLE_USER")
-                .build();
-
-        UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(
-                        userDetails,
-                        null,
-                        userDetails.getAuthorities()
-                );
-
-        authentication.setDetails(
-                new WebAuthenticationDetailsSource()
-                        .buildDetails(request)
-        );
-
-        SecurityContextHolder.getContext()
-                .setAuthentication(authentication);
 
         filterChain.doFilter(request, response);
     }
